@@ -117,11 +117,11 @@ function recover(id, error) {
   start(true)
 }
 
-async function start(forceWebGL) {
+async function start(forceWebGL, savedView, retries = 3) {
   const id = ++generation
   cancelAnimationFrame(frameId)
   active = null
-  const saved = controls && { target: controls.target.clone(), position: camera.position.clone(), zoom: camera.zoom }
+  const saved = savedView ?? (controls && { target: controls.target.clone(), position: camera.position.clone(), zoom: camera.zoom })
   controls?.dispose()
   controls = null
   try { renderer?.dispose() } catch (error) { console.warn('Disposing lost renderer:', error) }
@@ -169,8 +169,15 @@ async function start(forceWebGL) {
     loop(id, backend)
   } catch (error) {
     if (id !== generation) return
-    if (!forceWebGL) recover(id, error)
-    else {
+    if (!forceWebGL) {
+      console.warn('WebGPU initialization failed:', error)
+      start(true, saved)
+    } else if (retries > 0) {
+      // Context creation can temporarily fail while the browser resets its GPU process.
+      setTimeout(() => {
+        if (id === generation) start(true, saved, retries - 1)
+      }, (4 - retries) * 500)
+    } else {
       status.hidden = false
       status.textContent = 'Graphics unavailable. Reload to retry.'
       console.error(error)

@@ -137,3 +137,6 @@ Kingdom of Hex tile and landmark models. See the
 exercise browser recovery, run `ATLAS_RECEIPTS=1 node scripts/atlas-receipts.mjs`
 with Vite running and Playwright Chromium installed. Set `CHROME_BIN` to use an
 installed Chrome binary or `ATLAS_BACKEND=webgl` to capture the fallback.
+Set `ATLAS_TEST_WEBGPU=1` to also destroy an active WebGPU device and check
+that the fallback resumes. That check requires functional WebGPU and WebGL 2
+in the same browser session.
