@@ -112,3 +112,31 @@ The project is in a strong prototype-to-production transition zone:
 Code in this repository is released under [MIT](LICENSE).
 
 Bundled art, audio, models, and promo media may carry separate usage terms. See [ASSET_POLICY.md](ASSET_POLICY.md).
+
+## American Hex Atlas
+
+Open `world.html` on the Vite dev server or in the production build. This is a
+read-only Three.js viewer, separate from the campaign. Drag to pan, scroll to
+zoom, or use the National, Regional and Metro presets. The debug panel shows
+the active backend, frame rate, draw calls and level of detail. WebGPU is
+preferred; append `?backend=webgl` to start in WebGL 2.
+
+The built `public/world-data/` snapshot comes from the MIT-licensed
+[usaciv fork](https://github.com/kvnloo/usaciv/tree/442ee79e59d1ec7c9fe72f42d0d1137d1fd28e9c/web/data)
+of [Andrej Karpathy's usaciv](https://karpathy.ai/usaciv/). Its license is kept
+alongside the files. To update the snapshot, copy the five JSON files of the
+same names from the upstream build and run the adapter tests. The adapter
+currently reads usaciv's built v2 format. The viewer consumes tile elevation
+and cover, city and resource locations, road and rail links, and FAF freight
+zone pairs. Freight arcs do not depict actual freight paths.
+
+The scene batches tiles and features per 24×24 chunk. Projected hex size
+selects a low-poly overview, regional transport/detail, or the close-up
+Kingdom of Hex tile and landmark models. See the
+[rendered receipts](docs/receipts/koh/) for examples. To capture new frames and
+exercise browser recovery, run `ATLAS_RECEIPTS=1 node scripts/atlas-receipts.mjs`
+with Vite running and Playwright Chromium installed. Set `CHROME_BIN` to use an
+installed Chrome binary or `ATLAS_BACKEND=webgl` to capture the fallback.
+Set `ATLAS_TEST_WEBGPU=1` to also destroy an active WebGPU device and check
+that the fallback resumes. That check requires functional WebGPU and WebGL 2
+in the same browser session.
