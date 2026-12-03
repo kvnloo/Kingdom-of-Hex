@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>American Hex Atlas · Kingdom of Hex</title>
+  <link rel="stylesheet" href="/src/world/atlas.css">
+</head>
+<body>
+  <main id="viewport" aria-label="Interactive 3D hex map"></main>
+  <header>
+    <a href="./">KINGDOM OF HEX</a><span class="tag"> / WORLD VIEWER</span>
+    <h1>American Hex Atlas</h1>
+    <p>LOWER 48 <span>·</span> 25 KM HEX RADIUS</p>
+  </header>
+  <aside class="stats" aria-label="Renderer debug statistics"><div>RENDER TELEMETRY</div><output id="metrics">Starting renderer…</output></aside>
+  <section class="legend" aria-label="Map layers">
+    <strong>MAP LAYERS</strong>
+    <label><input id="cities" type="checkbox" checked><i class="city"></i> Cities</label>
+    <label><input id="resources" type="checkbox" checked><i class="resource"></i> Resource sites</label>
+    <label><input id="routes" type="checkbox" checked><i class="route"></i> Transport &amp; freight</label>
+    <small>Freight arcs show zone pairs, not actual paths.</small>
+  </section>
+  <nav aria-label="Map views">
+    <button data-view="national" aria-pressed="true">01 National</button>
+    <button data-view="regional" aria-pressed="false">02 Regional</button>
+    <button data-view="metro" aria-pressed="false">03 Metro</button>
+  </nav>
+  <footer>DRAG TO PAN <span>·</span> SCROLL TO ZOOM <span>·</span> <a href="https://karpathy.ai/usaciv/">DATA BY USACIV</a></footer>
+  <div id="status" role="status">Loading the atlas…</div>
+  <script type="module" src="/src/world/main.js"></script>
+</body>
+</html>

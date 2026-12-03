@@ -22,6 +22,7 @@ export default defineConfig({
   build: {
     target: 'esnext',
     rollupOptions: {
+      input: { game: new URL("./index.html", import.meta.url).pathname, world: new URL("./world.html", import.meta.url).pathname },
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return
