@@ -61,8 +61,28 @@ try {
   await status.waitFor({ state: 'visible' })
   await oldCanvas.waitForElementState('hidden')
   await waitForFrame(2, 'WebGL 2')
-  assert.deepEqual(errors, [])
   console.log('Tab switch, refresh and forced WebGL loss/restore: passed')
+
+  if (process.env.ATLAS_TEST_WEBGPU === '1') {
+    await page.addInitScript(() => {
+      if (!globalThis.GPUAdapter) return
+      const requestDevice = GPUAdapter.prototype.requestDevice
+      GPUAdapter.prototype.requestDevice = async function (...args) {
+        const device = await requestDevice.apply(this, args)
+        globalThis.atlasTestDevice = device
+        return device
+      }
+    })
+    url.searchParams.delete('backend')
+    await page.goto(url.href)
+    await waitForFrame(0, 'WebGPU')
+    const gpuCanvas = await page.locator('canvas').elementHandle()
+    await page.evaluate(() => globalThis.atlasTestDevice.destroy())
+    await gpuCanvas.waitForElementState('hidden')
+    await waitForFrame(0, 'WebGL 2')
+    console.log('Forced WebGPU device destruction and WebGL fallback: passed')
+  }
+  assert.deepEqual(errors, [])
 } finally {
   await browser.close()
 }

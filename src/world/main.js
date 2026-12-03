@@ -151,6 +151,8 @@ async function start(forceWebGL) {
     if (id !== generation) return
     candidate.setPixelRatio(Math.min(devicePixelRatio, 1.5))
     const backend = candidate.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL 2'
+    // Three ignores intentionally destroyed devices; an active atlas still needs a new canvas.
+    if (backend === 'WebGPU') candidate.backend.device.lost.then(info => recover(id, info))
     resize()
     controls = new MapControls(camera, canvas)
     controls.enableRotate = false
